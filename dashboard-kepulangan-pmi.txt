@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Kepulangan PMI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+h2 { text-align:center; }
+button { padding:8px 14px; background:#198754; color:#fff; border:none; cursor:pointer; margin-bottom:10px; }
+table { width:100%; border-collapse: collapse; background:#fff; }
+th, td { border:1px solid #ccc; padding:8px; font-size:14px; }
+th { background:#0d6efd; color:#fff; }
+select { width:100%; }
+.status-belum { background:#f8d7da; }
+.status-proses { background:#fff3cd; }
+.status-selesai { background:#d1e7dd; }
+</style>
+</head>
+
+<body>
+
+<h2>?? Dashboard Monitoring Kepulangan PMI</h2>
+<button onclick="exportExcel()">?? Export ke Excel</button>
+
+<table id="monitoringTable">
+<thead>
+<tr>
+<th>No</th>
+<th>Tahapan</th>
+<th>Uraian</th>
+<th>PIC Utama</th>
+<th>PIC Pendukung</th>
+<th>Output</th>
+<th>Estimasi</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+const data = [
+ {no:1,tahap:"Perlindungan Awal",uraian:"Penarikan PMI dari majikan/agensi",pic1:"KBRI/KJRI RI",pic2:"Imigrasi Malaysia",out:"PMI aman",time:"H+0–H+1"},
+ {no:2,tahap:"Penampungan",uraian:"Penempatan di shelter KBRI",pic1:"KBRI/KJRI RI",pic2:"BP2MI",out:"PMI terlindungi",time:"H+1–H+2"},
+ {no:3,tahap:"Pemeriksaan Kesehatan",uraian:"Cek fisik & mental",pic1:"KBRI/KJRI RI",pic2:"Faskes",out:"Rekomendasi medis",time:"H+2–H+3"},
+ {no:4,tahap:"Dokumen",uraian:"Penelusuran paspor & permit",pic1:"KBRI/KJRI RI",pic2:"Agensi",out:"Status dokumen",time:"H+2–H+4"},
+ {no:5,tahap:"SPLP",uraian:"Penerbitan SPLP",pic1:"KBRI/KJRI RI",pic2:"Imigrasi RI",out:"SPLP terbit",time:"H+3–H+5"},
+ {no:6,tahap:"Upah",uraian:"Pendataan gaji ditahan",pic1:"KBRI/KJRI RI",pic2:"BP2MI",out:"Berita acara",time:"H+3–H+6"},
+ {no:7,tahap:"Mediasi",uraian:"Mediasi dengan agensi",pic1:"KBRI/KJRI RI",pic2:"Imigrasi MY",out:"Notulen",time:"H+4–H+7"},
+ {no:8,tahap:"Tiket",uraian:"Pemesanan tiket",pic1:"KBRI/KJRI RI",pic2:"Maskapai",out:"Tiket",time:"H+5–H+8"},
+ {no:9,tahap:"Kepulangan",uraian:"Pengawalan ke bandara",pic1:"KBRI/KJRI RI",pic2:"Bandara",out:"PMI berangkat",time:"H+6–H+9"},
+ {no:10,tahap:"Kedatangan RI",uraian:"Penjemputan PMI",pic1:"BP2MI",pic2:"BP3MI Jabar",out:"PMI diterima",time:"H+7–H+10"}
+];
+
+const tbody = document.querySelector("tbody");
+
+function loadTable(){
+ tbody.innerHTML="";
+ data.forEach((d,i)=>{
+   const status = localStorage.getItem("status_"+i) || "Belum";
+   const tr = document.createElement("tr");
+   tr.className = statusClass(status);
+   tr.innerHTML = `
+   <td>${d.no}</td>
+   <td>${d.tahap}</td>
+   <td>${d.uraian}</td>
+   <td>${d.pic1}</td>
+   <td>${d.pic2}</td>
+   <td>${d.out}</td>
+   <td>${d.time}</td>
+   <td>
+     <select onchange="updateStatus(${i},this.value)">
+       <option ${status=="Belum"?"selected":""}>Belum</option>
+       <option ${status=="Proses"?"selected":""}>Proses</option>
+       <option ${status=="Selesai"?"selected":""}>Selesai</option>
+     </select>
+   </td>`;
+   tbody.appendChild(tr);
+ });
+}
+
+function updateStatus(i,val){
+ localStorage.setItem("status_"+i,val);
+ loadTable();
+}
+
+function statusClass(s){
+ if(s=="Proses") return "status-proses";
+ if(s=="Selesai") return "status-selesai";
+ return "status-belum";
+}
+
+function exportExcel(){
+ let csv = "No,Tahapan,Uraian,PIC Utama,PIC Pendukung,Output,Estimasi,Status\n";
+ data.forEach((d,i)=>{
+   const status = localStorage.getItem("status_"+i) || "Belum";
+   csv += `${d.no},"${d.tahap}","${d.uraian}","${d.pic1}","${d.pic2}","${d.out}","${d.time}",${status}\n`;
+ });
+ const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+ const link = document.createElement("a");
+ link.href = URL.createObjectURL(blob);
+ link.download = "dashboard_kepulangan_pmi.csv";
+ link.click();
+}
+
+loadTable();
+</script>
+
+</body>
+</html>
